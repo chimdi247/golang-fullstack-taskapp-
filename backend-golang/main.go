@@ -27,13 +27,13 @@ func main() {
 	fmt.Println("hello world")
 
 	if os.Getenv("ENV") != "production" {
-		// Load the .env file if not in production
+		// Load the .env file if not in production(local)
 		err := godotenv.Load(".env")
 		if err != nil {
 			log.Fatal("Error loading .env file:", err)
 		}
 	}
-  // Used in production
+  // Used in production (docker compose)
 //	if os.Getenv("ENV") != "production" {
 	 //				if err := godotenv.Load(".env"); err != nil {
 		//					log.Println(".env file not found, using environment variables")
@@ -55,7 +55,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	fmt.Println("Connected to MONGODB ATLAS")
+	fmt.Println("Connected to MONGODB ATLAS or Dev db")
 
 	collection = client.Database("golang_db").Collection("todos")
 
