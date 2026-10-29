@@ -1,105 +1,55 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { Button, Flex, Input, Spinner } from "@chakra-ui/react";
+import { Button, Flex, Input, Spinner, Text } from "@chakra-ui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import { IoMdAdd } from "react-icons/io";
-import { BASE_URL } from "../App";
+import { api } from "../api";
+import { useAuth } from "../auth/useAuth";
 
 const TodoForm = () => {
 	const [newTodo, setNewTodo] = useState("");
-
+	const { user } = useAuth();
 	const queryClient = useQueryClient();
 
-	const { mutate: createTodo, isPending: isCreating } = useMutation({
+	const {
+		mutate: createTodo,
+		isPending: isCreating,
+		error,
+	} = useMutation({
 		mutationKey: ["createTodo"],
-		mutationFn: async (e: React.FormEvent) => {
-			e.preventDefault();
-			try {
-				const res = await fetch(BASE_URL + `/todos`, {
-					method: "POST",
-					headers: {
-						"Content-Type": "application/json",
-					},
-					body: JSON.stringify({ body: newTodo }),
-				});
-				const data = await res.json();
-
-				if (!res.ok) {
-					throw new Error(data.error || "Something went wrong");
-				}
-
-				setNewTodo("");
-				return data;
-			} catch (error: any) {
-				throw new Error(error);
-			}
-		},
+		mutationFn: (body: string) => api("/todos", { method: "POST", body: { body } }),
 		onSuccess: () => {
-			queryClient.invalidateQueries({ queryKey: ["todos"] });
-		},
-		onError: (error: any) => {
-			alert(error.message);
+			setNewTodo("");
+			queryClient.invalidateQueries({ queryKey: ["todos", user?.id] });
 		},
 	});
 
+	const submit = (e: FormEvent) => {
+		e.preventDefault();
+		if (newTodo.trim() === "") return;
+		createTodo(newTodo);
+	};
+
 	return (
-		<form onSubmit={createTodo}>
+		<form onSubmit={submit}>
 			<Flex gap={2}>
 				<Input
 					type='text'
+					name='todo'
+					placeholder='What needs to be done?'
 					value={newTodo}
 					onChange={(e) => setNewTodo(e.target.value)}
-					ref={(input) => input && input.focus()}
+					data-testid='todo-input'
 				/>
-				<Button
-					mx={2}
-					type='submit'
-					_active={{
-						transform: "scale(.97)",
-					}}
-				>
+				<Button mx={2} type='submit' _active={{ transform: "scale(.97)" }} data-testid='todo-add' aria-label='Add task'>
 					{isCreating ? <Spinner size={"xs"} /> : <IoMdAdd size={30} />}
 				</Button>
 			</Flex>
+			{error && (
+				<Text color='red.300' mt={2} data-testid='todo-error'>
+					{error.message}
+				</Text>
+			)}
 		</form>
 	);
 };
 export default TodoForm;
-
-// STARTER CODE:
-
-// import { Button, Flex, Input, Spinner } from "@chakra-ui/react";
-// import { useState } from "react";
-// import { IoMdAdd } from "react-icons/io";
-
-// const TodoForm = () => {
-// 	const [newTodo, setNewTodo] = useState("");
-// 	const [isPending, setIsPending] = useState(false);
-
-// 	const createTodo = async (e: React.FormEvent) => {
-// 		e.preventDefault();
-// 		alert("Todo added!");
-// 	};
-// 	return (
-// 		<form onSubmit={createTodo}>
-// 			<Flex gap={2}>
-// 				<Input
-// 					type='text'
-// 					value={newTodo}
-// 					onChange={(e) => setNewTodo(e.target.value)}
-// 					ref={(input) => input && input.focus()}
-// 				/>
-// 				<Button
-// 					mx={2}
-// 					type='submit'
-// 					_active={{
-// 						transform: "scale(.97)",
-// 					}}
-// 				>
-// 					{isPending ? <Spinner size={"xs"} /> : <IoMdAdd size={30} />}
-// 				</Button>
-// 			</Flex>
-// 		</form>
-// 	);
-// };
-// export default TodoForm;

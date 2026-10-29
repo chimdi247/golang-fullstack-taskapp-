@@ -1,36 +1,20 @@
-# Start with a base image
+# ---- build ----
 FROM golang:1.24-alpine AS builder
-
-
-# Set the working directory inside the container
 WORKDIR /app
 
-
-# Copy the go.mod and go.sum files to the working directory
 COPY go.mod go.sum ./
-
-# Download all the dependencies
 RUN go mod download
 
-# Copy the source code to the working directory
 COPY . .
+# `docker build --target test .` runs the unit tests inside the build
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /app/main .
 
+FROM builder AS test
+RUN CGO_ENABLED=0 go test ./...
 
-# Build the application
-RUN CGO_ENABLED=0 GOOS=linux go build -o main .
-
-#######################################################
-# Reduce the image size using multi-stage builds
-# We will use a distroless image to run the application
-
+# ---- run (distroless, non-root) ----
 FROM gcr.io/distroless/static-debian12
-
-# Copy the binary from the previous stage
-COPY --from=builder /app/main .
-
+COPY --from=builder /app/main /main
 USER nonroot:nonroot
-
 EXPOSE 5000
-
-# Command to run the application
-CMD ["./main"]
+ENTRYPOINT ["/main"]

@@ -1,0 +1,30 @@
+{
+  "name": "taskapp-tests",
+  "private": true,
+  "description": "Go unit tests runner, frontend unit, integration, Cypress e2e, Selenium and k6 performance tests",
+  "scripts": {
+    "test:unit": "vitest run --config vitest.config.ts",
+    "test:unit:go": "bash scripts/run-go-tests.sh",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:e2e": "cypress run",
+    "test:e2e:open": "cypress open",
+    "test:selenium": "vitest run --config vitest.selenium.config.ts",
+    "perf:smoke": "bash scripts/run-k6.sh smoke",
+    "perf:load": "bash scripts/run-k6.sh load",
+    "perf:stress": "bash scripts/run-k6.sh stress",
+    "perf:spike": "bash scripts/run-k6.sh spike",
+    "perf:soak": "bash scripts/run-k6.sh soak",
+    "perf:breakpoint": "bash scripts/run-k6.sh breakpoint",
+    "perf:auth": "bash scripts/run-k6.sh auth",
+    "stack:test": "docker compose -f ../docker-compose.yml -f docker-compose.tests.yml up -d --build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/selenium-webdriver": "^4.1.28",
+    "cypress": "^13.17.0",
+    "jsdom": "^25.0.1",
+    "selenium-webdriver": "^4.27.0",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

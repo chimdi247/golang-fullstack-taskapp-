@@ -29,3 +29,13 @@ vendor/
 *.out
 
 # Dependency directories (remove the comment below if you are using dep)
+
+# secrets / env
+.env
+backend-golang/.env
+
+# tests
+tests/node_modules
+tests/reports
+tests/cypress/videos
+tests/cypress/screenshots

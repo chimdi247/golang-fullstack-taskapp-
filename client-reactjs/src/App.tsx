@@ -1,18 +1,37 @@
 import { Container, Stack } from "@chakra-ui/react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import ProtectedRoute from "./auth/ProtectedRoute";
 import Navbar from "./components/Navbar";
 import TodoForm from "./components/TodoForm";
 import TodoList from "./components/TodoList";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 
-export const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+function Tasks() {
+	return (
+		<Container>
+			<TodoForm />
+			<TodoList />
+		</Container>
+	);
+}
 
 function App() {
 	return (
-		<Stack h='100vh'>
+		<Stack minH='100vh'>
 			<Navbar />
-			<Container>
-				<TodoForm />
-				<TodoList />
-			</Container>
+			<Routes>
+				<Route path='/login' element={<LoginPage />} />
+				<Route path='/register' element={<RegisterPage />} />
+				<Route path='/forgot-password' element={<ForgotPasswordPage />} />
+				<Route path='/reset-password' element={<ResetPasswordPage />} />
+				<Route element={<ProtectedRoute />}>
+					<Route path='/' element={<Tasks />} />
+				</Route>
+				<Route path='*' element={<Navigate to='/' replace />} />
+			</Routes>
 		</Stack>
 	);
 }
