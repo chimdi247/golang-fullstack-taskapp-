@@ -1,11 +1,19 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"    # rotate when a log file reaches 10 MB
+    max-file: "3"      # keep 3 files per container (about 30 MB max)
+    compress: "true"   # gzip rotated files
+
 services:
   mongodb:
     image: mongo:7.0
     container_name: mongodb
     restart: unless-stopped
+    logging: *default-logging
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-rootpassword}
       MONGO_INITDB_DATABASE: golang_db
     ports:
       - "27017:27017"
@@ -22,6 +30,7 @@ services:
   backend:
     build: ./backend-golang
     container_name: backend
+    logging: *default-logging
     ports:
       - "5000:5000"
     environment:
@@ -60,6 +69,7 @@ services:
       args:
         VITE_API_URL: /api
     container_name: frontend
+    logging: *default-logging
     ports:
       - "80:80"
     depends_on:
@@ -73,6 +83,7 @@ services:
   mailhog:
     image: mailhog/mailhog:latest
     container_name: mailhog
+    logging: *default-logging
     profiles: ["mailhog"]
     ports:
       - "1025:1025"
